@@ -1,0 +1,8 @@
+import {listCaseIds,listTopicCaseIds,getCase,saveRecord,uid,storageInfo} from "./_store.js";
+export default async function handler(req,res){
+ try{
+  if(req.method==="GET"){const topic=req.query.topic;const level=req.query.level;const mode=req.query.mode;const ids=topic?await listTopicCaseIds(topic):await listCaseIds();let selected=null;for(const id of ids){const c=await getCase(id);if(c&&(!level||c.level===level)&&(!mode||c.mode===mode)){selected=c;break}}if(!selected)return res.status(404).json({ok:false,error:"目前案例庫尚無符合條件的案例，請教師先生成並儲存案例。",storage:storageInfo()});return res.status(200).json({ok:true,case:selected,storage:storageInfo()})}
+  if(req.method==="POST"){const b=req.body||{};const c=b.caseData;const answers=b.answers||[];let correct=0;(c.questions||[]).forEach((q,i)=>{if(Number(answers[i])===Number(q.answer))correct++});const total=(c.questions||[]).length||0;const score=total?Math.round(correct/total*100):0;const record={id:uid("record"),type:"quiz",studentName:b.studentName||"匿名學員",studentNo:b.studentNo||"",level:b.level||c.level||"UGY",topic:c.topic,mode:c.mode,caseId:c.id,caseTitle:c.title,answers,score,correct,total,feedback:`本次得分 ${score} 分。建議針對「${c.topic}」與「${c.mode}」進行下一階段練習。`,createdAt:Date.now()};await saveRecord(record);return res.status(200).json({ok:true,record,storage:storageInfo()})}
+  res.status(405).json({ok:false,error:"Method not allowed"})
+ }catch(e){res.status(500).json({ok:false,error:e.message,storage:storageInfo()})}
+}

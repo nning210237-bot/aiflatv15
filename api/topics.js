@@ -1,0 +1,1 @@
+import {TOPICS,LEVELS,MODES} from "./_constants.js"; export default async function handler(req,res){res.status(200).json({ok:true,topics:TOPICS,levels:LEVELS,modes:MODES})}

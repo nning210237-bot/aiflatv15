@@ -1,0 +1,2 @@
+import {listRecordIds,getRecord,storageInfo} from "./_store.js";
+export default async function handler(req,res){try{const ids=await listRecordIds();const records=[];for(const id of ids){const r=await getRecord(id);if(r)records.push(r)}res.status(200).json({ok:true,records,storage:storageInfo()})}catch(e){res.status(500).json({ok:false,error:e.message,storage:storageInfo()})}}
